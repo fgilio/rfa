@@ -48,7 +48,9 @@
 set -uo pipefail
 
 MARKETPLACE_REPO="${RFA_ORG_SKILLS_MARKETPLACE:-fgilio/claude-plugins}"
-PLUGIN_ALLOWLIST="${RFA_ORG_SKILLS_PLUGINS:-coding,polish,fgilio-review}"
+# The review skill's plugin is listed under both of its names, so the sync finds
+# it under whichever one the marketplace lists.
+PLUGIN_ALLOWLIST="${RFA_ORG_SKILLS_PLUGINS:-coding,polish,fgilio-review,maintainability-review}"
 MAX_AGE="${RFA_ORG_SKILLS_MAX_AGE:-900}"
 ALLOWED_OWNERS="${RFA_ORG_SKILLS_ALLOWED_OWNERS:-fgilio,publicala}"
 
