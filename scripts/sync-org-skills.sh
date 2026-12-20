@@ -25,12 +25,11 @@
 #   - Skill discovery runs BEFORE SessionStart hooks finish, so skills written
 #     here only become live this session via `reloadSkills: true`. See
 #     https://code.claude.com/docs/en/hooks (SessionStart output fields).
-#   - Destination differs by environment:
-#       * Web (CLAUDE_CODE_REMOTE=true): the project skills dir, which lives in
-#         the cloned working tree. Web containers do not persist or scan
-#         ~/.claude, so user-level skills are not an option there.
-#       * Local CLI/Desktop: ~/.claude/skills, so one fetch is shared across
-#         every repo on the machine.
+#   - Cloud sessions only (CLAUDE_CODE_REMOTE=true). The destination is the
+#     project skills dir, which lives in the cloned working tree. Web
+#     containers do not persist or scan ~/.claude, so user-level skills are
+#     not an option there. On a person's computer the marketplace's plugins
+#     provide these skills, so nothing is synced.
 #   - 15-minute freshness window: if we synced recently, the skills are already
 #     on disk and were discovered at startup, so we skip the network entirely.
 #   - Trust boundary: ALLOWED_OWNERS gates which repos we fetch from — a skill
@@ -65,6 +64,11 @@ if [ "${RFA_ORG_SKILLS_DISABLE:-}" = "1" ]; then
   exit 0
 fi
 
+if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
+  log "not a cloud session: the marketplace's plugins provide the skills; syncing nothing"
+  exit 0
+fi
+
 for tool in git jq curl tar; do
   if ! command -v "$tool" >/dev/null 2>&1; then
     log "$tool is required; skipping"
@@ -73,14 +77,8 @@ for tool in git jq curl tar; do
 done
 
 project_dir="${CLAUDE_PROJECT_DIR:-$PWD}"
-
-if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
-  skills_root="$project_dir/.claude/skills"
-  cache_root="$project_dir/.claude/.skill-cache"
-else
-  skills_root="$HOME/.claude/skills"
-  cache_root="$HOME/.claude/.skill-cache"
-fi
+skills_root="$project_dir/.claude/skills"
+cache_root="$project_dir/.claude/.skill-cache"
 marker="$cache_root/.last-sync"
 
 mkdir -p "$skills_root" "$cache_root" 2>/dev/null || true
