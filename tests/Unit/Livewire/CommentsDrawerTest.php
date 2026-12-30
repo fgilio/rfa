@@ -10,6 +10,8 @@ use Tests\TestCase;
 uses(TestCase::class, LazilyRefreshDatabase::class);
 
 beforeEach(function () {
+    Livewire::withoutLazyLoading();
+
     $this->faker = Faker::create();
     $this->faker->seed(crc32(static::class.$this->name()));
 
@@ -130,7 +132,7 @@ test('filter matches reply body and author without changing root count', functio
         ->create(['body' => 'Agent follow-up']);
 
     foreach (['follow-up', 'codex-cli', 'Codex'] as $filter) {
-        $component = Livewire::test('comments-drawer', [
+        $component = Livewire::withoutLazyLoading()->test('comments-drawer', [
             'repoPath' => '/tmp/proj',
             'projectId' => $this->project->id,
         ])->set('open', true)->set('filter', $filter);
